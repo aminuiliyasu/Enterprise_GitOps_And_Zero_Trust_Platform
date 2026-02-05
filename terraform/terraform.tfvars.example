@@ -1,0 +1,20 @@
+# Terraform Variables Example
+# Copy this file to terraform.tfvars and update with your values
+# terraform.tfvars is gitignored for security
+
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+zone       = "us-central1-a"
+
+cluster_name = "enterprise-gitops-cluster"
+
+node_machine_type = "e2-medium"
+initial_node_count = 1
+min_node_count    = 1
+max_node_count    = 10
+
+enable_karpenter = true
+enable_vault     = true
+
+vault_version  = "1.15.0"
+argocd_version = "v2.10.0"

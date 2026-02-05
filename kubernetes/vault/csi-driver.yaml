@@ -1,0 +1,58 @@
+# Vault CSI Driver for dynamic secret injection
+# This enables pods to mount secrets directly from Vault without hardcoding them
+
+apiVersion: storage.k8s.io/v1
+kind: CSIDriver
+metadata:
+  name: secrets-store.csi.k8s.io
+spec:
+  attachRequired: false
+  podInfoOnMount: true
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: vault-csi-provider
+  namespace: vault
+  labels:
+    app: vault-csi-provider
+spec:
+  selector:
+    matchLabels:
+      app: vault-csi-provider
+  template:
+    metadata:
+      labels:
+        app: vault-csi-provider
+    spec:
+      serviceAccountName: vault-csi-provider
+      containers:
+        - name: provider-vault
+          image: hashicorp/vault-csi-provider:1.3.0
+          args:
+            - "--provider-volume=/provider"
+            - "--grpc-port=9808"
+          env:
+            - name: TARGET_DIR
+              value: "/provider"
+          volumeMounts:
+            - name: provider
+              mountPath: /provider
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 100m
+              memory: 256Mi
+      volumes:
+        - name: provider
+          hostPath:
+            path: /tmp/vault-csi-provider
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vault-csi-provider
+  namespace: vault

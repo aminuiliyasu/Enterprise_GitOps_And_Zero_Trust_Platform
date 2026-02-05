@@ -1,0 +1,25 @@
+# Vault Configuration
+# This is a simplified example. In production, use the official Vault Helm chart
+# Install via: helm repo add hashicorp https://helm.releases.hashicorp.com && helm install vault hashicorp/vault
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vault-config
+  namespace: vault
+data:
+  vault.hcl: |
+    ui = true
+    
+    storage "file" {
+      path = "/vault/data"
+    }
+    
+    listener "tcp" {
+      address     = "0.0.0.0:8200"
+      tls_disable = 1
+    }
+    
+    # Enable Kubernetes auth method
+    api_addr = "http://vault.vault.svc:8200"
+    cluster_addr = "https://vault.vault.svc:8201"

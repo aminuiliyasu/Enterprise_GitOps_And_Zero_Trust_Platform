@@ -1,0 +1,91 @@
+name: Kubernetes Dry-Run Validation
+
+on:
+  pull_request:
+    paths:
+      - 'kubernetes/**'
+      - '.github/workflows/dry-run-validation.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'kubernetes/**'
+
+jobs:
+  dry-run-validation:
+    name: Kubernetes Manifest Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+
+      - name: Validate Kubernetes manifests with dry-run
+        run: |
+          echo "Validating Kubernetes manifests..."
+          
+          # Find all YAML files in kubernetes directory
+          find kubernetes -name "*.yaml" -o -name "*.yml" | while read file; do
+            echo "Validating: $file"
+            kubectl apply --dry-run=client -f "$file" || {
+              echo "[ERROR] Validation failed for $file"
+              exit 1
+            }
+          done
+          
+          echo "[OK] All manifests are valid!"
+
+      - name: Check for hardcoded secrets
+        run: |
+          echo "Checking for hardcoded secrets..."
+          
+          # Patterns that might indicate hardcoded secrets
+          SECRET_PATTERNS=(
+            "password.*=.*['\"].*['\"]"
+            "api[_-]?key.*=.*['\"].*['\"]"
+            "secret.*=.*['\"].*['\"]"
+            "token.*=.*['\"].*['\"]"
+          )
+          
+          FOUND_SECRETS=false
+          
+          for pattern in "${SECRET_PATTERNS[@]}"; do
+            if grep -r -i -E "$pattern" kubernetes/ --include="*.yaml" --include="*.yml" | grep -v "#.*secret" | grep -v "secretKeyRef" | grep -v "SecretProviderClass"; then
+              echo "[WARN] Potential hardcoded secret found matching pattern: $pattern"
+              FOUND_SECRETS=true
+            fi
+          done
+          
+          if [ "$FOUND_SECRETS" = true ]; then
+            echo "[ERROR] Hardcoded secrets detected. Use Vault for secret management!"
+            exit 1
+          else
+            echo "[OK] No hardcoded secrets detected. Good Zero-Trust practices!"
+          fi
+
+      - name: Validate ArgoCD Applications
+        run: |
+          echo "Validating ArgoCD Application manifests..."
+          
+          if [ -d "kubernetes/argocd/applications" ]; then
+            for app in kubernetes/argocd/applications/*.yaml; do
+              if [ -f "$app" ]; then
+                echo "Validating ArgoCD app: $app"
+                kubectl apply --dry-run=client -f "$app" || exit 1
+              fi
+            done
+          fi
+
+      - name: Summary
+        run: |
+          echo "## Validation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- All Kubernetes manifests are valid" >> $GITHUB_STEP_SUMMARY
+          echo "- No hardcoded secrets detected" >> $GITHUB_STEP_SUMMARY
+          echo "- ArgoCD applications validated" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Ready for deployment!" >> $GITHUB_STEP_SUMMARY
