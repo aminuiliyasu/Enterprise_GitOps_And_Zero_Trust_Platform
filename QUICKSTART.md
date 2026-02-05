@@ -155,4 +155,4 @@ kubectl get applications -n argocd
 - Check component-specific documentation
 - Review GitHub Issues (if any)
 
-Happy learning! 🚀
+Happy learning!
