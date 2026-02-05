@@ -16,29 +16,25 @@ This project showcases enterprise-level DevOps practices including:
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    GitHub Repository                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │   Terraform  │  │  Kubernetes  │  │   ArgoCD     │      │
-│  │   Manifests  │  │   Manifests  │  │  App Configs │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
+
+                   GitHub Repository                       
+│   Terraform  │  │  Kubernetes  │  │   ArgoCD     
+│   Manifests  │  │   Manifests  │  │  App Configs 
+
+
                           │
                           │ GitHub Actions
                           │ (Linting, Trivy, Dry-run)
                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    GKE Kubernetes Cluster                    │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │   ArgoCD     │  │    Vault     │  │  Karpenter   │      │
-│  │  (GitOps)    │  │ (Secrets)    │  │ (Auto-scale) │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-│                                                              │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │         Application Workloads (with HPA)             │  │
-│  │  - Sample App with Zero-Trust Secret Injection      │  │
-│  └──────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+
+                 GKE Kubernetes Cluster 
+│   ArgoCD     │  │    Vault     │  │  Karpenter   │
+│  (GitOps)    │  │ (Secrets)    │  │ (Auto-scale) │
+
+                                                           
+         Application Workloads (with HPA)           
+│-Sample App with Zero-Trust Secret Injection│
+
 ```
 
 ## Project Structure
